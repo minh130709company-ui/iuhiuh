@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Terminal cho Bống</title>
+    <!-- Thư viện canvas-confetti để bắn tim -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0a0f0e;
+            color: #00ff9d;
+            font-family: 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .terminal {
+            width: 90%;
+            max-width: 700px;
+            background: #1e1e1e;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(0, 255, 157, 0.3);
+            overflow: hidden;
+        }
+        .terminal-header {
+            background: #333;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .terminal-btn {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+        .close { background: #ff5f56; }
+        .minimize { background: #ffbd2e; }
+        .maximize { background: #27c93f; }
+        .terminal-title {
+            color: #aaa;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        .terminal-body {
+            padding: 20px;
+            min-height: 300px;
+            background: black;
+            color: #00ff9d;
+            font-size: 16px;
+            line-height: 1.6;
+            overflow-y: auto;
+            max-height: 500px;
+        }
+        .prompt {
+            color: #00ff9d;
+            margin-right: 10px;
+        }
+        .command-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #00ff9d;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            width: 80%;
+        }
+        .output {
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .hidden-message {
+            display: none;
+            background: #1e2e2a;
+            padding: 15px;
+            border-left: 4px solid #00ff9d;
+            margin-top: 20px;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            border-radius: 4px;
+        }
+        .error {
+            color: #ff5f56;
+        }
+        .success {
+            color: #27c93f;
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal">
+        <div class="terminal-header">
+            <span class="terminal-btn close"></span>
+            <span class="terminal-btn minimize"></span>
+            <span class="terminal-btn maximize"></span>
+            <span class="terminal-title">valentine@minhhh:~</span>
+        </div>
+        <div class="terminal-body" id="terminalBody">
+            <div class="output">Chào Bống chinhh gái! Hệ thống Valentine đã sẵn sàng.</div>
+            <div class="output">Gõ 'help' để xem danh sách lệnh.</div>
+            <div id="history"></div>
+            <div style="display: flex; align-items: center; margin-top: 10px;">
+                <span class="prompt">$</span>
+                <input type="text" class="command-input" id="commandInput" autofocus>
+            </div>
+            <div id="secretMessage" class="hidden-message"></div>
+        </div>
+    </div>
+
+    <script>
+        // Danh sách biệt danh của crush (có dấu)
+        const crushNames = ["bé", "dưa hấu", "công chúa", "mặt trời của Minhhh", "Bống chinhh gái"];
+        
+        // Nội dung valentine đặc biệt (có dấu)
+        const valentineMessage = "Bống chinhhh gái, Minhhh thương Bống lắm";
+
+        // Lưu lịch sử output
+        const historyDiv = document.getElementById('history');
+        const input = document.getElementById('commandInput');
+        const terminalBody = document.getElementById('terminalBody');
+        const secretDiv = document.getElementById('secretMessage');
+
+        // Hàm thêm output vào history
+        function addOutput(text, className = '') {
+            if (text) {
+                historyDiv.innerHTML += `<div class="output ${className}">${text}</div>`;
+            }
+        }
+
+        // Hàm bắn tim (dùng confetti với shape heart)
+        function shootHearts() {
+            for (let i = 0; i < 3; i++) {  // Bắn 3 lần để hiệu ứng dày hơn
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 80,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        shapes: ['heart'],
+                        colors: ['#ff4d4d', '#ff9f4d', '#ff6eb4', '#ff1a1a']
+                    });
+                }, i * 150);
+            }
+        }
+
+        // Hàm xử lý lệnh (tiếng Việt có dấu)
+        const commands = {
+            help: () => {
+                return "Danh sách lệnh:\n" +
+                       "  help       - Hiện danh sách này\n" +
+                       "  love       - Kiểm tra trạng thái tình yêu\n" +
+                       "  date       - Xem ngày đặc biệt hôm nay\n" +
+                       "  crush      - Hiện tất cả biệt danh của Bống\n" +
+                       "  hack       - Thông điệp từ Minnn\n" +
+                       "  valentine  - Mở khóa thông điệp bí mật\n" +
+                       "  clear      - Xóa màn hình";
+            },
+            love: () => {
+                let status = Math.random() > 0.3 ? 
+                    "Trạng thái: Yêu Bống vô điều kiện!" : 
+                    "Trạng thái: Đang tìm cách yêu Bống nhiều hơn...";
+                return status;
+            },
+            date: () => {
+                const today = new Date();
+                return `Hôm nay là ${today.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} - Ngày mà Minhhh yêu Bống nhất!`;
+            },
+            crush: () => {
+                // Hiển thị tất cả các biệt danh
+                return "Tất cả biệt danh của Bống:\n" + 
+                       crushNames.map(name => ` - ${name}`).join('\n');
+            },
+            hack: () => {
+                return "Minnn Minnn nhớ Bống đi";
+            },
+            valentine: () => {
+                // Hiện message bí mật
+                secretDiv.style.display = 'block';
+                secretDiv.innerHTML = `
+                    <strong>THÔNG ĐIỆP VALENTINE ĐÃ MỞ KHÓA</strong><br>
+                    <span style="font-size: 1.2rem;">${valentineMessage}</span>
+                `;
+                return "Truy cập thành công! Thông điệp đã hiện ra phía dưới.";
+            },
+            clear: () => {
+                historyDiv.innerHTML = '';
+                secretDiv.style.display = 'none'; // Ẩn message khi clear
+                return '';
+            }
+        };
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = input.value.trim().toLowerCase();
+                if (cmd === '') return;
+
+                // Hiển thị dòng lệnh vừa gõ
+                historyDiv.innerHTML += `<div><span class="prompt">$</span> ${cmd}</div>`;
+
+                // Xử lý lệnh
+                let output;
+                if (commands.hasOwnProperty(cmd)) {
+                    output = commands[cmd]();
+                    // Bắn tim sau mỗi lệnh hợp lệ
+                    shootHearts();
+                } else {
+                    output = `<span class="error">Lệnh không hợp lệ: ${cmd}. Gõ 'help' để xem hướng dẫn.</span>`;
+                }
+
+                if (output) {
+                    addOutput(output);
+                }
+
+                // Cuộn xuống cuối
+                terminalBody.scrollTop = terminalBody.scrollHeight;
+
+                // Xóa input
+                input.value = '';
+            }
+        });
+
+        // Focus vào input khi click vào terminal
+        terminalBody.addEventListener('click', () => {
+            input.focus();
+        });
+
+        // Tự động focus khi trang load
+        window.onload = () => {
+            input.focus();
+        };
+    </script>
+</body>
+</html>
